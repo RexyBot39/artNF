@@ -47,7 +47,7 @@ php artisan serve
 
 In `local` and `testing` environments, the seeder loads a **fictional** demo dataset. All artists, collectors, galleries, museums, auction houses, outlets and writers in it are invented. The real publications named in plan §3 are seeded only as acquisition targets, with no rights recorded. Nothing is ingested from them.
 
-Demo accounts (local only): `editor@observatory.test` and `historian@observatory.test`, password `observatory`.
+Demo accounts (local development only, never created when `APP_ENV` is anything else): `editor@observatory.test` and `historian@observatory.test`, password `observatory`.
 
 ```bash
 php artisan test                                    # 51 tests against PostgreSQL
@@ -55,6 +55,10 @@ php artisan observatory:import meridian-review docs/samples/meridian-issue.json
 php artisan observatory:sources-due                 # scheduled every 15 minutes
 php artisan observatory:scan-movements --days=180   # add --open to open review records
 ```
+
+## Deploying
+
+See [`docs/deploy-railway.md`](docs/deploy-railway.md) for Railway. On any deployed site, demo logins are never created; add accounts with `php artisan observatory:create-user`.
 
 ## Data model
 

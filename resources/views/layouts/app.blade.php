@@ -3,13 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>@yield('title', 'Observatory') · Contemporary Art Observatory</title>
+<title>@yield('title', 'Observatory') · artNF</title>
 <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body>
 <div class="shell">
   <nav class="side">
-    <a class="brand" href="{{ route('today') }}">Contemporary Art Observatory</a>
+    <a class="brand" href="{{ route('today') }}" aria-label="artNF — home">
+    <picture>
+      <source srcset="{{ asset('img/artnf-logo-dark.png') }}" media="(prefers-color-scheme: dark)">
+      <img src="{{ asset('img/artnf-logo.png') }}" alt="artNF" width="640" height="174">
+    </picture>
+      <span class="brand-sub">Contemporary Art Observatory</span>
+    </a>
     @php($r = request()->route()?->getName() ?? '')
     <div class="group">Daily</div>
     <a class="item {{ $r === 'today' ? 'active' : '' }}" href="{{ route('today') }}">Today</a>

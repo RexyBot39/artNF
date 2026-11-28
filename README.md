@@ -1,4 +1,6 @@
-# Contemporary Art Observatory
+# artNF — Contemporary Art Observatory
+
+<img src="public/img/artnf-logo.png" alt="artNF" width="320">
 
 A private research workspace for an art historian who collects. It tracks criticism, emerging artists, collection evidence and auction results, and every finding links back to the article, object record or lot it came from.
 

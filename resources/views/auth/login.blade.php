@@ -1,9 +1,12 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sign in · Contemporary Art Observatory</title><link rel="stylesheet" href="{{ asset('css/app.css') }}"></head>
+<title>Sign in · artNF</title><link rel="stylesheet" href="{{ asset('css/app.css') }}"></head>
 <body><main style="max-width:420px;margin:12vh auto">
-<h1>Contemporary Art Observatory</h1>
-<p class="lede">Private research workspace.</p>
+<h1 class="login-logo"><picture>
+  <source srcset="{{ asset('img/artnf-logo-dark.png') }}" media="(prefers-color-scheme: dark)">
+  <img src="{{ asset('img/artnf-logo.png') }}" alt="artNF" width="640" height="174">
+</picture></h1>
+<p class="lede">Contemporary Art Observatory · private research workspace.</p>
 @if($errors->any())<div class="flash error">{{ $errors->first() }}</div>@endif
 <form method="post" action="{{ url('/login') }}" class="card">
   @csrf

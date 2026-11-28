@@ -3,23 +3,19 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $this->call(SourceTargetSeeder::class);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        User::updateOrCreate(['email' => 'editor@observatory.test'], ['name' => 'Pilot Editor', 'password' => 'observatory', 'role' => 'editor']);
+        User::updateOrCreate(['email' => 'historian@observatory.test'], ['name' => 'Collector-Historian', 'password' => 'observatory', 'role' => 'reader']);
+
+        if (app()->environment(['local', 'testing']) || $this->command?->confirm('Load the fictional demo dataset?', false)) {
+            $this->call(DemoDatasetSeeder::class);
+        }
     }
 }

@@ -1,47 +1,9 @@
-<laravel-boost-guidelines>
-# Laravel Application
+# Contemporary Art Observatory — notes for agents
 
-This repository contains a Laravel application. Complete the following setup before working on the user's request.
-
-## Prerequisites
-
-Verify that PHP and Composer are available:
-
-```sh
-php -v
-composer -V
-```
-
-If either command is unavailable, detect the user's operating system and install the prerequisites with the appropriate command:
-
-macOS:
-
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/mac/8.5)"
-```
-
-Windows PowerShell:
-
-```powershell
-Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://php.new/install/windows/8.5'))
-```
-
-Linux:
-
-```sh
-/bin/bash -c "$(curl -fsSL https://php.new/install/linux/8.5)"
-```
-
-After installation, ask the user to restart their terminal. If the agent needs the restarted shell to continue, ask the user to reopen their terminal and rerun their original prompt.
-
-## Agent Setup
-
-Install Laravel Boost from the application root before making application changes:
-
-```sh
-composer require laravel/boost --dev
-php artisan boost:install
-```
-
-Boost replaces these bootstrap instructions with guidelines tailored to the application. After installation, read `AGENTS.md` again and continue with the user's original request using the generated guidelines.
-</laravel-boost-guidelines>
+- Laravel 13, PHP 8.3, PostgreSQL 16, Blade views, plain CSS in `public/css/app.css` (no Vite/npm build).
+- Tests use PostgreSQL database `observatory_test` (see `phpunit.xml`). Run `php artisan test`; format with `./vendor/bin/pint`.
+- Domain rules live in `app/Services` (LedgerService, MarketStats, DiscoveryService, MovementDetector, ArtistMatcher, IngestPipeline, CollectorProfile, CoverageService, BriefingService). Keep controllers thin and put new rules there, with a test in `tests/Feature`.
+- Never weaken the attribution rules: named purchases need a named buyer and matching evidence; anonymous buyers stay anonymous; contradictions are linked, never resolved by deletion; rights are read from the `sources` row.
+- Demo seed data (`DemoDatasetSeeder`) must stay fictional. Real outlets appear only as `target` sources with no permitted uses.
+- Morph map is enforced (`AppServiceProvider`): use aliases like `artist`, `actor`, `document` in polymorphic columns.
+- Blade gotcha: a directive directly after a letter (`word@endif`) is not compiled; leave a space.

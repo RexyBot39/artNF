@@ -1,58 +1,75 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Contemporary Art Observatory
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A private research workspace for an art historian who collects. It tracks criticism, emerging artists, collection evidence and auction results, and every finding links back to the article, object record or lot it came from.
 
-## About Laravel
+This repository contains the pilot build described in the product plan (weeks 1–14 scope, single workspace). It runs on Laravel 13, PostgreSQL 16 and server-rendered Blade, with no front-end build step.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Screens
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Screen | Route | What it does |
+|---|---|---|
+| Today | `/` | Briefing of what changed since yesterday, past week or past month, by first-seen date. Toggle between your watchlist and the full landscape. Reprints are folded into the original item. |
+| Reading room | `/reading-room` | Recaps by outlet and issue. Each issue is marked fully indexed, quiet, missed, or limited access. |
+| Editorial coverage | `/coverage` | Cover, substantial, interview and passing counts by artist and critic over 30, 90 or 365 days. Rates are per 100 items of each outlet's output, shown beside the raw counts. Also shows coverage by region and language. |
+| Artists | `/artists`, `/artists/{id}`, `/artists/compare` | Four discovery paths: first critical attention, institutional recognition, new market evidence, and late-career rediscovery. Each artist gets a "why surfaced" panel and a dossier. Critical, institutional and market dimensions are kept separate. |
+| Critic & movement atlas | `/atlas`, `/writers/{id}` | Label candidates, movement dossiers with counterarguments and artist rejections, and each critic's vocabulary over time. |
+| Collectors & dealers | `/collectors/{id}` | "What are they collecting?" with counts and time window, plus holdings, gifts, loans, agency and consignment shown separately. Includes overlap with other collections. |
+| Market comparison | `/market` | Auction comparables, sell-through, repeat sales, disclosed gallery sales, fair-reported ranges, asking prices and upcoming offers. Artists with no auction history show primary-market milestones instead. |
+| Research notebook | `/notebook` | Private notes grouped by investigation, a watchlist, saved searches, and Markdown export of a dossier with bibliography. |
+| Source directory | `/sources` | Rights, access depth, ingest method and last sync for every source. Readers can nominate publications. |
+| Review queue | `/review` (editors) | Accept, dispute or retract ledger events. Confirm or split artist matches, review extracted claims and movement candidates, and see the audit log. |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Rules the code enforces
 
-## Learning Laravel
+The rules live in `app/Services` and are covered by `tests/Feature`.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- **No unsupported named purchase.** `LedgerService` refuses a self-reported or dealer-reported purchase that lacks a named buyer and the matching kind of evidence. Anonymous fair sales cannot name a buyer. Agents and consignors are never recorded as owners unless a source says so. Gifts and loans must keep the credit-line wording. Only editors can publish, and every publish re-checks these rules.
+- **Contradictions are kept.** Conflicting accounts share a `contradiction_group` and both remain visible. Each correction writes an `event_revisions` row that keeps the earlier value.
+- **Sell-through** is sold ÷ (sold + bought in). Withdrawn and unknown lots are reported beside the rate but not counted in it. With fewer than five comparable sales, the page lists the individual lots instead of a median or range. USD figures use the stored sale-day exchange rate, and the original currency is always shown.
+- **Editions:** impressions are separate works, so two impressions of one edition never count as a repeat sale.
+- **Discovery** is measured against the monitored archive, not against history. Sponsored items, passing mentions, syndicated copies and unconfirmed artist matches do not count. The "why surfaced" panel flags an artist when one gallery campaign accounts for at least half of their recent coverage.
+- **Movement candidates** need at least three independent critics across two outlets (a heuristic, set in `MovementDetector`). Artist and curator statements are counted separately and never as critics. A dossier cannot be published without a working definition and counterarguments.
+- **Rights come from the source record, never from the payload.** Import is refused for sources whose status is `target`, `declined` or `paused`. Text and claims are dropped if processing is not licensed, and excerpts are dropped if display is not licensed.
+- **Matching:** homonyms and fuzzy matches go to review, with one review row per candidate. The matcher never silently picks one.
+- **Privacy:** notes are visible only to their author. Collector-side records stay separate: an individual, their foundation, a dealer's personal collection and the gallery are distinct actors, and their totals are never merged.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Setup
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env && php artisan key:generate
+# PostgreSQL: create role/database "observatory" (password "observatory"), plus "observatory_test" for the test suite
+php artisan migrate --seed
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+In `local` and `testing` environments, the seeder loads a **fictional** demo dataset. All artists, collectors, galleries, museums, auction houses, outlets and writers in it are invented. The real publications named in plan §3 are seeded only as acquisition targets, with no rights recorded. Nothing is ingested from them.
 
-## Contributing
+Demo accounts (local only): `editor@observatory.test` and `historian@observatory.test`, password `observatory`.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+php artisan test                                    # 51 tests against PostgreSQL
+php artisan observatory:import meridian-review docs/samples/meridian-issue.json
+php artisan observatory:sources-due                 # scheduled every 15 minutes
+php artisan observatory:scan-movements --days=180   # add --open to open review records
+```
 
-## Code of Conduct
+## Data model
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```
+sources ─┬─ source_issues ── documents ─┬─ document_mentions ── artists ── works ── lots ── auction_sales
+         └─ source_checks               ├─ claims ── movements (claim_movement, artist_movement, movement_terms)
+                                        └─ event_evidence ── events ─┬─ event_actors ── actors
+                                                                     └─ event_revisions
+users ── notes · watchlist_items · saved_searches · audit_log
+```
 
-## Security Vulnerabilities
+Source documents, claims and accepted events are separate records, and one event can cite several documents. Artists get a local ULID and an optional Getty ULAN id. Aliases, transliterations and collective memberships are stored as their own records.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Not built yet
 
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+- **Licensing.** Every real source is still a `target`. Rights flags must be recorded per source once terms are agreed, and an auction-data provider has to be evaluated (plan §7).
+- **Live fetchers.** Import runs from JSON (`observatory:import`). Feed, push and licensed-import adapters plug into `IngestPipeline` source by source.
+- **Multilingual extraction worker** (Python) and vector search. Search currently uses PostgreSQL full-text search, and claims are entered by hand or come from upstream extractors through the import payload.
+- Daily digest and weekly essay delivery, and watchlist notifications when a sale is corrected.
+- Getty ULAN/AAT lookup, editor tools to merge duplicate works, and opt-in collector and gallery submission forms.

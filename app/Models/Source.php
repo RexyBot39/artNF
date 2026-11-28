@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 class Source extends Model
 {
@@ -68,7 +69,7 @@ class Source extends Model
         if (! $this->last_successful_check_at) {
             return true;
         }
-        $now = $now ? \Illuminate\Support\Carbon::instance($now) : now();
+        $now = $now ? Carbon::instance($now) : now();
 
         return $this->last_successful_check_at->lt($now->copy()->subMinutes($this->check_interval_minutes * 2));
     }

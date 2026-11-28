@@ -135,6 +135,15 @@ class IngestPipeline
                         'match_confidence' => $res['confidence']],
                 );
             }
+            if ($res['status'] === 'ambiguous') {
+                // One review row per candidate; an editor confirms one and rejects the rest.
+                foreach ($res['candidates'] as $candidate) {
+                    $doc->mentions()->firstOrCreate(
+                        ['artist_id' => $candidate->id, 'work_id' => null],
+                        ['prominence' => $m['prominence'] ?? 'passing', 'match_status' => 'ambiguous', 'match_confidence' => $res['confidence']],
+                    );
+                }
+            }
             if ($res['status'] !== 'matched') {
                 $report['needs_review'][] = ['document_id' => $doc->id, 'name' => $m['name'], 'status' => $res['status'],
                     'candidates' => $res['candidates']->pluck('display_name')->all()];
@@ -156,7 +165,7 @@ class IngestPipeline
                     'label_term' => $c['label_term'] ?? null,
                     'extracted_by' => $c['extracted_by'] ?? 'human',
                     'extractor_version' => $c['extractor_version'] ?? null,
-                    'input_document_version' => $doc->version,
+                    'input_document_version' => $doc->version ?? 1,
                     'status' => 'in_review',
                 ]);
                 $claim->artists()->sync($doc->mentions()->pluck('artist_id'));

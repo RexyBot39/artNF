@@ -7,6 +7,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -35,17 +36,17 @@ class User extends Authenticatable
         return in_array($this->role, ['editor', 'admin'], true);
     }
 
-    public function watchlist(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function watchlist(): HasMany
     {
         return $this->hasMany(WatchlistItem::class);
     }
 
-    public function notes(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function notes(): HasMany
     {
         return $this->hasMany(Note::class);
     }
 
-    public function savedSearches(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function savedSearches(): HasMany
     {
         return $this->hasMany(SavedSearch::class);
     }

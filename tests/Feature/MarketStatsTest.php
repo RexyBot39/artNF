@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\AuctionSale;
 use App\Services\MarketStats;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\Support\BuildsFixtures;

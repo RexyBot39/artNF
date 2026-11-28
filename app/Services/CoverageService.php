@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\DocumentMention;
 use App\Models\Source;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
@@ -24,13 +25,14 @@ class CoverageService
         $rows = DB::table('document_mentions')
             ->join('documents', 'documents.id', '=', 'document_mentions.document_id')
             ->whereIn('document_mentions.artist_id', $artistIds)
+            ->whereIn('document_mentions.match_status', DiscoveryService::COUNTED_MATCHES)
             ->whereNull('documents.origin_document_id')
             ->where('documents.retracted', false)
             ->whereBetween('documents.published_on', [$from->toDateString(), $to->toDateString()])
             ->select('document_mentions.artist_id', 'document_mentions.prominence', 'documents.source_id', 'documents.article_type', 'documents.is_sponsored')
             ->get();
 
-        $weights = \App\Models\DocumentMention::PROMINENCE_WEIGHT;
+        $weights = DocumentMention::PROMINENCE_WEIGHT;
 
         return collect($artistIds)->map(function ($id) use ($rows, $output, $weights) {
             $mine = $rows->where('artist_id', $id);

@@ -63,7 +63,7 @@ trait BuildsFixtures
         return $doc;
     }
 
-    protected function writer(string $name = null): Writer
+    protected function writer(?string $name = null): Writer
     {
         return Writer::create(['name' => $name ?? 'Writer '.Str::random(5)]);
     }

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\EventType;
 use App\Enums\ReviewStatus;
 use App\Models\Event;
+use App\Models\User;
 use App\Services\CollectorProfile;
 use App\Services\LedgerService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -167,7 +168,7 @@ class LedgerAttributionTest extends TestCase
             [['document_id' => $this->doc($this->source())->id, 'evidence_kind' => 'self_report']],
         );
         $this->expectException(InvalidArgumentException::class);
-        $this->ledger->accept($event, \App\Models\User::factory()->create(['role' => 'reader']));
+        $this->ledger->accept($event, User::factory()->create(['role' => 'reader']));
     }
 
     public function test_conflicting_dates_are_both_preserved(): void

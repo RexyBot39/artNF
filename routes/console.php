@@ -1,8 +1,7 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+// Plan §8: high-priority feeds are checked every 15–60 minutes; slower sources reconcile daily.
+Schedule::command('observatory:sources-due')->everyFifteenMinutes();
+Schedule::command('observatory:scan-movements')->weeklyOn(1, '06:00');

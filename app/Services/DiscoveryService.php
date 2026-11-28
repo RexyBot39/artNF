@@ -24,6 +24,9 @@ class DiscoveryService
 
     public const REDISCOVERY_GAP_YEARS = 10;
 
+    /** Unreviewed fuzzy or homonym matches never count toward discovery. */
+    public const COUNTED_MATCHES = ['auto', 'confirmed'];
+
     /** Artists whose first sustained critical item in the archive falls in the window. */
     public function firstCriticalAttention(CarbonInterface $from, CarbonInterface $to, array $filters = []): Collection
     {
@@ -34,7 +37,7 @@ class DiscoveryService
             ->where('documents.is_sponsored', false)
             ->whereIn('documents.article_type', Document::CRITICAL_TYPES)
             ->whereIn('document_mentions.prominence', self::SIGNIFICANT_PROMINENCE)
-            ->where('document_mentions.match_status', '!=', 'rejected')
+            ->whereIn('document_mentions.match_status', self::COUNTED_MATCHES)
             ->groupBy('document_mentions.artist_id')
             ->selectRaw('document_mentions.artist_id, min(documents.published_on) as first_on')
             ->get()->keyBy('artist_id');
@@ -81,6 +84,7 @@ class DiscoveryService
             ->where('documents.retracted', false)
             ->whereIn('documents.article_type', Document::CRITICAL_TYPES)
             ->whereIn('document_mentions.prominence', self::SIGNIFICANT_PROMINENCE)
+            ->whereIn('document_mentions.match_status', self::COUNTED_MATCHES)
             ->select('document_mentions.artist_id', 'documents.published_on')
             ->orderBy('documents.published_on')
             ->get()->groupBy('artist_id');
@@ -133,9 +137,8 @@ class DiscoveryService
         $largestCampaign = $campaigns->except('none')->sortByDesc(fn ($g) => $g->count())->first();
         $campaignShare = $recent->count() ? round(($largestCampaign?->count() ?? 0) / $recent->count(), 3) : 0;
 
-        $dated = $originals->pluck('published_on')->filter();
-        $first = $dated->min();
-        $last = $dated->max();
+        $first = $originals->pluck('published_on')->filter()->min();
+        $recentDates = $recent->pluck('published_on')->filter();
         $priorYears = $first && $since ? $first->diffInYears($since) : 0;
 
         return [
@@ -146,7 +149,7 @@ class DiscoveryService
             'distinct_outlets' => $recent->pluck('source_id')->unique()->count(),
             'claims' => $claims,
             'stances' => $claims->countBy('stance'),
-            'persisted_days' => $first && $last ? (int) $first->diffInDays($last) : 0,
+            'persisted_days' => $recentDates->isNotEmpty() ? (int) $recentDates->min()->diffInDays($recentDates->max()) : 0,
             'campaign_share' => $campaignShare,
             'campaign_actor' => $largestCampaign?->first()?->campaign,
             'campaign_dominant' => $recent->count() >= 2 && $campaignShare >= 0.5,

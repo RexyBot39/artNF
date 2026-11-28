@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Document;
 use App\Services\ArtistMatcher;
+use App\Services\DiscoveryService;
 use App\Services\IngestPipeline;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use RuntimeException;
@@ -70,6 +71,37 @@ class IngestAndMatchingTest extends TestCase
         $this->assertSame(1, $doc->mentions()->count());
         $this->assertSame('limited_access', $src->issues()->first()->coverage_status);
         $this->assertNotNull($src->fresh()->last_successful_check_at);
+    }
+
+    public function test_licensed_source_imports_claims_for_review_and_routes_fuzzy_matches(): void
+    {
+        $artist = $this->artist(['display_name' => 'Ingeborg Tallaksen']);
+        $src = $this->source(['may_display_excerpt' => false]);
+        $report = app(IngestPipeline::class)->import($src, ['items' => [[
+            'title' => 'Review', 'author' => 'A. Critic', 'article_type' => 'review', 'text' => 'Body',
+            'mentions' => [['name' => 'Ingeborg Talaksen', 'prominence' => 'substantial']],
+            'claims' => [['claim_text' => 'A claim', 'label_term' => 'Tidal Formalism', 'stance' => 'embraces', 'excerpt' => 'quoted words']],
+        ]]]);
+        $doc = Document::first();
+        $claim = $doc->claims()->first();
+        $this->assertSame('in_review', $claim->status);
+        $this->assertNull($claim->excerpt, 'Excerpts are dropped without a display right');
+        $this->assertSame([$artist->id], $claim->artists()->pluck('artists.id')->all());
+        $this->assertSame('ambiguous', $doc->mentions()->first()->match_status);
+        $this->assertSame('probable', $report['needs_review'][0]['status']);
+    }
+
+    public function test_homonyms_create_one_review_row_per_candidate(): void
+    {
+        $this->artist(['display_name' => 'Maria Costa', 'birth_year' => 1952]);
+        $this->artist(['display_name' => 'Maria Costa', 'birth_year' => 1994]);
+        app(IngestPipeline::class)->import($this->source(), ['items' => [[
+            'title' => 'Group show', 'article_type' => 'review', 'mentions' => [['name' => 'Maria Costa', 'prominence' => 'substantial']],
+        ]]]);
+        $mentions = Document::first()->mentions;
+        $this->assertCount(2, $mentions);
+        $this->assertTrue($mentions->every(fn ($m) => $m->match_status === 'ambiguous'));
+        $this->assertCount(0, app(DiscoveryService::class)->firstCriticalAttention(now()->subYear(), now()->addDay()));
     }
 
     public function test_syndicated_text_points_to_origin_and_url_duplicates_skip(): void

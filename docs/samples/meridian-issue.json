@@ -1,0 +1,21 @@
+{
+  "issue": { "label": "Sample Issue", "period_start": "2026-12-01", "period_end": "2026-12-31", "expected_item_count": 2 },
+  "items": [
+    {
+      "title": "Sample review of a fictional artist",
+      "url": "https://example.org/meridian/sample-review",
+      "author": "Priya Sandoval",
+      "article_type": "review",
+      "published_on": "2026-12-03",
+      "text": "Full text is kept only when the source licence permits text processing.",
+      "central_argument": "One-sentence summary of the critic's argument.",
+      "mentions": [
+        { "name": "Ingeborg Talaksen", "prominence": "substantial" },
+        { "name": "Maria Costa", "prominence": "passing" }
+      ],
+      "claims": [
+        { "claim_text": "Extends 'tidal formalism' to a new artist.", "label_term": "Tidal Formalism", "stance": "embraces", "extracted_by": "model", "extractor_version": "pilot-0.1" }
+      ]
+    }
+  ]
+}

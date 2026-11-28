@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@yield('title', 'Observatory') · artNF</title>
 <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+<link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+<link rel="icon" type="image/png" href="{{ asset('img/favicon-32.png') }}" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" href="{{ asset('img/favicon-32-dark.png') }}" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
 </head>
 <body>
 <div class="shell">

@@ -1,6 +1,11 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sign in · artNF</title><link rel="stylesheet" href="{{ asset('css/app.css') }}"></head>
+<title>Sign in · artNF</title><link rel="stylesheet" href="{{ asset('css/app.css') }}">
+<link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+<link rel="icon" type="image/png" href="{{ asset('img/favicon-32.png') }}" media="(prefers-color-scheme: light)">
+<link rel="icon" type="image/png" href="{{ asset('img/favicon-32-dark.png') }}" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
+</head>
 <body><main style="max-width:420px;margin:12vh auto">
 <h1 class="login-logo"><picture>
   <source srcset="{{ asset('img/artnf-logo-dark.png') }}" media="(prefers-color-scheme: dark)">
